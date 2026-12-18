@@ -4,7 +4,18 @@ from bs4 import BeautifulSoup
 from urllib.parse import urlparse
 
 
-def analyze_page(url: str):
+def analyze_page(url: str) -> dict:
+    """Fetch a webpage and compute SEO/performance metrics.
+
+    Args:
+        url: The target website URL.
+
+    Returns:
+        A dictionary compatible with ``AnalyzeResponse`` containing
+        status code, response time, title, meta description, H1 count,
+        missing ALT images, word count, SEO score, HTTPS flag, and the
+        presence of ``robots.txt`` and ``sitemap.xml``.
+    """
     start_time = time.time()
 
     headers = {
@@ -14,14 +25,14 @@ def analyze_page(url: str):
             "Chrome/138.0.0.0 Safari/537.36"
         ),
         "Accept": "text/html,application/xhtml+xml",
-        "Accept-Language": "en-US,en;q=0.9"
+        "Accept-Language": "en-US,en;q=0.9",
     }
 
     response = httpx.get(
         url,
         headers=headers,
         timeout=10,
-        follow_redirects=True
+        follow_redirects=True,
     )
 
     end_time = time.time()
@@ -32,7 +43,10 @@ def analyze_page(url: str):
     # Basic Analysis
     # -------------------------
 
-    title = soup.title.string.strip() if soup.title else "No Title"
+    if soup.title and soup.title.string:
+        title = soup.title.string.strip()
+    else:
+        title = "No Title"
 
     meta = soup.find("meta", attrs={"name": "description"})
     meta_description = (
@@ -67,7 +81,7 @@ def analyze_page(url: str):
             base_url + "/robots.txt",
             headers=headers,
             timeout=5,
-            follow_redirects=True
+            follow_redirects=True,
         )
         robots_txt = robots.status_code == 200
     except Exception:
@@ -78,7 +92,7 @@ def analyze_page(url: str):
             base_url + "/sitemap.xml",
             headers=headers,
             timeout=5,
-            follow_redirects=True
+            follow_redirects=True,
         )
         sitemap_xml = sitemap.status_code == 200
     except Exception:
@@ -89,19 +103,14 @@ def analyze_page(url: str):
     # -------------------------
 
     score = 0
-
     if https_enabled:
         score += 20
-
     if title != "No Title":
         score += 20
-
     if meta_description != "No Meta Description":
         score += 20
-
     if h1_count > 0:
         score += 20
-
     if missing_alt == 0:
         score += 20
 
@@ -120,5 +129,5 @@ def analyze_page(url: str):
         "seo_score": score,
         "https_enabled": https_enabled,
         "robots_txt": robots_txt,
-        "sitemap_xml": sitemap_xml
+        "sitemap_xml": sitemap_xml,
     }
