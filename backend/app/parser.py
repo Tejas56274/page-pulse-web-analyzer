@@ -32,7 +32,8 @@ def analyze_page(url: str):
     # Basic Analysis
     # -------------------------
 
-    title = soup.title.string.strip() if soup.title else "No Title"
+    # Use get_text with strip to safely handle missing or empty title tags
+    title = soup.title.get_text(strip=True) if soup.title else "No Title"
 
     meta = soup.find("meta", attrs={"name": "description"})
     meta_description = (
