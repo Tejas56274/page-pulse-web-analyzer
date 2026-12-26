@@ -1,10 +1,22 @@
+"""Utility functions for parsing and analyzing a web page."""
+
 import time
 import httpx
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse
+from typing import Dict
 
 
-def analyze_page(url: str):
+def analyze_page(url: str) -> Dict[str, object]:
+    """
+    Fetches the given URL and extracts various SEO and performance metrics.
+
+    Args:
+        url: The target website URL.
+
+    Returns:
+        A dictionary with analysis results compatible with ``AnalyzeResponse``.
+    """
     start_time = time.time()
 
     headers = {
@@ -14,14 +26,14 @@ def analyze_page(url: str):
             "Chrome/138.0.0.0 Safari/537.36"
         ),
         "Accept": "text/html,application/xhtml+xml",
-        "Accept-Language": "en-US,en;q=0.9"
+        "Accept-Language": "en-US,en;q=0.9",
     }
 
     response = httpx.get(
         url,
         headers=headers,
         timeout=10,
-        follow_redirects=True
+        follow_redirects=True,
     )
 
     end_time = time.time()
@@ -32,7 +44,7 @@ def analyze_page(url: str):
     # Basic Analysis
     # -------------------------
 
-    title = soup.title.string.strip() if soup.title else "No Title"
+    title = soup.title.get_text(strip=True) if soup.title else "No Title"
 
     meta = soup.find("meta", attrs={"name": "description"})
     meta_description = (
@@ -67,7 +79,7 @@ def analyze_page(url: str):
             base_url + "/robots.txt",
             headers=headers,
             timeout=5,
-            follow_redirects=True
+            follow_redirects=True,
         )
         robots_txt = robots.status_code == 200
     except Exception:
@@ -78,7 +90,7 @@ def analyze_page(url: str):
             base_url + "/sitemap.xml",
             headers=headers,
             timeout=5,
-            follow_redirects=True
+            follow_redirects=True,
         )
         sitemap_xml = sitemap.status_code == 200
     except Exception:
@@ -120,5 +132,5 @@ def analyze_page(url: str):
         "seo_score": score,
         "https_enabled": https_enabled,
         "robots_txt": robots_txt,
-        "sitemap_xml": sitemap_xml
+        "sitemap_xml": sitemap_xml,
     }
