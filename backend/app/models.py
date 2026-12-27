@@ -1,6 +1,10 @@
 from pydantic import BaseModel, HttpUrl
 
-print("MODELS FILE LOADED")
+"""Pydantic models for the Page Pulse API.
+
+These models define the request and response schemas used by the FastAPI
+endpoints. No side‑effects such as printing should occur at import time.
+"""
 
 class AnalyzeRequest(BaseModel):
     url: HttpUrl
