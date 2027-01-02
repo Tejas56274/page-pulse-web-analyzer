@@ -5,6 +5,13 @@ from urllib.parse import urlparse
 
 
 def analyze_page(url: str):
+    """Fetch a webpage and compute SEO‑related metrics.
+
+    The function returns a dictionary compatible with ``AnalyzeResponse``.
+    It now safely handles missing or empty ``<title>`` and meta description
+    tags, avoiding ``AttributeError`` when those elements are present but
+    contain no text.
+    """
     start_time = time.time()
 
     headers = {
@@ -32,14 +39,14 @@ def analyze_page(url: str):
     # Basic Analysis
     # -------------------------
 
-    title = soup.title.string.strip() if soup.title else "No Title"
+    # Title – handle missing tag or empty string safely
+    title_text = soup.title.get_text(strip=True) if soup.title else ""
+    title = title_text if title_text else "No Title"
 
+    # Meta description – robust extraction
     meta = soup.find("meta", attrs={"name": "description"})
-    meta_description = (
-        meta.get("content").strip()
-        if meta and meta.get("content")
-        else "No Meta Description"
-    )
+    meta_content = meta.get("content", "").strip() if meta else ""
+    meta_description = meta_content if meta_content else "No Meta Description"
 
     h1_count = len(soup.find_all("h1"))
 
